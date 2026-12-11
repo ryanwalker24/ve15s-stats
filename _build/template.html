@@ -304,6 +304,48 @@ footer .wrap{padding-block:20px}
 
 <footer><div class="wrap" id="foot"></div></footer>
 
+<style>
+/* phone layout */
+@media(max-width:600px){
+ .wrap{padding:0 16px}
+ header.top .wrap{gap:4px;padding-block:8px 4px}
+ nav{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 12px 4px;width:calc(100% + 32px)}
+ nav a{flex:none;padding:8px 12px}
+ .band .wrap{padding-block:20px 22px}
+ .figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+ .fig{padding:10px 12px 6px;border-radius:12px}
+ .fig .l{font-size:13px}.fig .v{font-size:26px}.fig .g{font-size:12px;line-height:1.3}
+ .fig svg{height:56px}
+ .leaders{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ld{padding:9px 11px}.ld .n{font-size:16px}.ld .l{font-size:12px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;margin:6px -16px 12px;padding:0 16px 4px}
+ .tab{flex:none;padding:8px 12px}
+ #t-table th,#t-table td{padding:8px 7px}
+ #t-table th:first-child,#t-table td:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+ #t-table tr.team td:first-child{background:var(--card)}
+ main section{padding-block:22px}
+ .trend{padding:12px 12px}
+ .trhead h2{font-size:19px}
+ #p-chart{height:220px}
+ .pname{font-size:34px}
+ .grp table,.grp tbody{display:block;min-width:0;table-layout:auto}
+ .grp thead{display:none}
+ .grp tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;padding:11px 6px;border-bottom:1px solid var(--line)}
+ .grp td{border:0;padding:0;white-space:normal;overflow:visible;text-align:left;font-size:14px}
+ .grp td.c-l{grid-column:1/3;font-weight:600;font-size:15px}
+ .grp td.c-v{grid-column:3;text-align:right;font-size:18px}
+ .grp td.c-t,.grp td.c-r{color:var(--mut)}
+ .grp td.c-t::before{content:'Team avg '}
+ .grp td.c-r::before{content:'Rank '}
+ .grp td.c-d{text-align:right}
+ .grp td.barc{display:block;grid-column:1/-1;width:auto;min-width:0;margin-top:6px}
+ .srow:hover td,.srow.cur td{background:none}
+ .srow.cur{background:var(--card)}
+ .srow.cur td:first-child{box-shadow:none}
+ .srow.cur{box-shadow:inset 4px 0 0 var(--acc)}
+ .tcard{padding:14px 14px}
+}
+</style>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 {
@@ -473,7 +515,8 @@ function chart(svg, xs, series, opt = {}) {
   if (!opt.mini) {
     for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".65">${esc(fmt(v, opt.f === 'int' ? 'd1' : opt.f))}</text>`; }
     const step = Math.ceil(n / Math.max(1, Math.floor((W - pad.l - pad.r) / 56)));
-    xs.forEach((x, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${esc(x.short)}</text>`; });
+    const lab = xs.map((x, i) => i % step === 0); if (n > 1 && !lab[n - 1]) { for (let j = n - 2; j > n - 1 - step && j >= 0; j--) lab[j] = false; lab[n - 1] = true; }
+    xs.forEach((x, i) => { if (lab[i]) g += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${esc(x.short)}</text>`; });
   }
   if (opt.goal != null) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(opt.goal)}" y2="${Y(opt.goal)}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 4"/>`;
   for (const s of series) {
@@ -628,7 +671,7 @@ function renderPlayer() {
     const [lo, hi] = scale[st.k], P = x => ((x - lo) / ((hi - lo) || 1) * 100).toFixed(1);
     const z = P(0);
     const bar = has ? `<div class="bar"><div class="f" style="left:${Math.min(z, P(v))}%;width:${Math.abs(P(v) - z)}%"></div>${tm != null ? `<div class="tm" style="left:calc(${P(tm)}% - 1px)"></div>` : ''}${st.goal != null ? `<div class="gl" style="left:${P(st.goal)}%"></div>` : ''}</div>` : '';
-    return `<tr class="srow${st.k === pStat ? ' cur' : ''}" data-k="${st.k}" tabindex="0"><td>${esc(st.l)}${covNote(st.k, ts)}</td><td><b>${has ? esc(fmt(v, st.f)) : '—'}</b></td><td>${esc(fmt(tm, st.f, st.t !== 'r'))}</td><td>${r ? `${r} of ${rk.of}` : has ? '<span class="dim">too few</span>' : '—'}</td><td>${vs}</td><td class="barc">${bar}</td></tr>`;
+    return `<tr class="srow${st.k === pStat ? ' cur' : ''}" data-k="${st.k}" tabindex="0"><td class="c-l">${esc(st.l)}${covNote(st.k, ts)}</td><td class="c-v"><b>${has ? esc(fmt(v, st.f)) : '—'}</b></td><td class="c-t">${esc(fmt(tm, st.f, st.t !== 'r'))}</td><td class="c-r">${r ? `${r} of ${rk.of}` : has ? '<span class="dim">too few</span>' : '—'}</td><td class="c-d">${vs}</td><td class="barc">${bar}</td></tr>`;
   }).join('')}</tbody></table></div></div>`).join('');
 }
 const pickRow = e => { const r = e.target.closest('.srow'); if (!r) return; pStat = r.dataset.k; renderPlayer(); $('p-chart').closest('.trend').scrollIntoView({behavior: 'smooth', block: 'center'}); };
