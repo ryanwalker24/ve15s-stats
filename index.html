@@ -105,6 +105,7 @@ td a{font-weight:600;text-decoration:none}
 td a:hover{text-decoration:underline}
 td.top{color:var(--acc);font-weight:700}
 td.dim,span.dim{color:var(--mut)}
+span.ks{color:var(--acc);margin-right:4px;font-size:.9em}
 small.cov{display:block;font-size:12px;font-weight:400;color:var(--mut);white-space:normal}
 tr.team td{font-weight:600;background:var(--card)}
 </style>
@@ -121,7 +122,7 @@ tr.team td{font-weight:600;background:var(--card)}
     </section>
     <section>
       <h2>Full stat sheet</h2>
-      <p class="note">Sorted by jersey number. Tap a stat to sort by it, or tap Player to switch between jersey number and A–Z. Orange marks the team leader. Grey values didn't have enough attempts to be ranked.</p>
+      <p class="note">Sorted by jersey number. Tap a stat to sort by it, or tap Player to switch between jersey number and A–Z. <span class="ks">★</span> marks a key stat. Orange numbers are the team leader; grey ones didn't have enough attempts to be ranked.</p>
       <div class="tabs" role="tablist" id="t-tabs"></div>
       <div id="t-gnote"></div><div class="scroll"><table id="t-table"></table></div>
     </section>
@@ -185,7 +186,7 @@ td.barc{width:34%;min-width:140px}
   <div class="wrap">
     <section>
       <h2>Every stat vs the team</h2>
-      <p class="note">Bar: orange is this player, the blue tick is the team average, the dotted line is the goal. Tap any row to chart it above.</p>
+      <p class="note">Bar: orange is this player, the blue tick is the team average, the dotted line is the goal. Tap any row to chart it above. <span class="ks">★</span> marks a key stat.</p>
       <div id="p-groups"></div>
     </section>
   </div>
@@ -297,6 +298,7 @@ footer .wrap{padding-block:20px}
       <li><b>Team average</b> for totals (like kills) is the average player. For percentages and ratings it's the whole team's number.</li>
       <li><b>Percentages are recalculated</b> from the raw counts for whatever tournaments you pick, so they're exact, not an average of averages.</li>
       <li><b>Stats depend on role.</b> A setter won't rank high in kills and a libero won't have blocks. Compare players in the stats that fit what they do on the court.</li>
+      <li><b>★ marks a key stat</b>, one of the numbers the coaches care about most. The full list is at the top of the Stat guide.</li>
       <li>Not sure what a stat means? The <a href="#glossary">Stat guide</a> explains each one and the goal we're aiming for.</li>
     </ul>
   </section></div>
@@ -330,11 +332,11 @@ footer .wrap{padding-block:20px}
  .pname{font-size:34px}
  .grp table,.grp tbody{display:block;min-width:0;table-layout:auto}
  .grp thead{display:none}
- .grp tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;padding:11px 6px;border-bottom:1px solid var(--line)}
+ .grp tr{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:3px 14px;padding:11px 6px;border-bottom:1px solid var(--line)}
  .grp td{border:0;padding:0;white-space:normal;overflow:visible;text-align:left;font-size:14px}
  .grp td.c-l{grid-column:1/3;font-weight:600;font-size:15px}
  .grp td.c-v{grid-column:3;text-align:right;font-size:18px}
- .grp td.c-t,.grp td.c-r{color:var(--mut)}
+ .grp td.c-t,.grp td.c-r{color:var(--mut);white-space:nowrap}
  .grp td.c-t::before{content:'Team avg '}
  .grp td.c-r::before{content:'Rank '}
  .grp td.c-d{text-align:right}
@@ -494,6 +496,7 @@ function compute(ts) {
 const cov = (k, ts) => ts.filter(t => Object.values(t.players).some(p => typeof p[k] === 'number' || (k in AGGK && AGGK[k].some(x => typeof p[x] === 'number')))).length;
 const AGGK = {s_pct:['sa'],se_pct:['se'],ace_pct:['ace'],p3_pct:['p3'],pe_pct:['pe'],fb3_pct:['fb3'],fbe_pct:['fbe'],eff:['k'],k_pct:['k'],ae_pct:['ae'],dig_pct:['dig'],dige_pct:['dige'],blk_pct:['blk'],be_pct:['be']};
 const covNote = (k, ts) => { const c = cov(k, ts); return c < ts.length ? `<small class="cov">tracked in ${c} of ${ts.length}</small>` : ''; };
+const km = st => st.star ? '<span class="ks" aria-label="Key stat" title="Key stat">★</span>' : '';
 const nameOf = n => (D.roster.find(r => r.num == n) || {}).name || '#' + n;
 const fullT = t => t.dates + ' ' + t.name;
 
@@ -580,7 +583,7 @@ function renderTeam() {
     const s = SK[k], m = C.rank[k].m;
     const n = Object.keys(m).find(x => m[x] === 1);
     if (!n) return '';
-    return `<a class="ld" href="#player-${n}"><div class="l">${esc(s.l)}</div><div class="n">${esc(nameOf(n))}</div><div class="v">${esc(fmt(C.P[n][k], s.f))}</div></a>`;
+    return `<a class="ld" href="#player-${n}"><div class="l">${km(s)}${esc(s.l)}</div><div class="n">${esc(nameOf(n))}</div><div class="v">${esc(fmt(C.P[n][k], s.f))}</div></a>`;
   }).join('');
   // tabs + table
   $('t-tabs').innerHTML = GROUPS.map(g => `<button class="tab" role="tab" aria-selected="${g === tGroup}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
@@ -591,7 +594,7 @@ function renderTeam() {
   const rows = D.roster.filter(r => C.P[r.num]).map(r => ({r, p: C.P[r.num]}));
   if (tSort === 'num' || tSort === 'name') rows.sort((a, b) => tSort === 'num' ? a.r.num - b.r.num : a.r.name.localeCompare(b.r.name));
   else rows.sort((a, b) => { const A = a.p[tSort], B = b.p[tSort]; const ra = C.rank[tSort].m[a.r.num], rb = C.rank[tSort].m[b.r.num]; if (!!ra !== !!rb) return ra ? -1 : 1; if (A == null) return 1; if (B == null) return -1; return ss.b === 'hi' ? B - A : A - B; });
-  let h = `<thead><tr><th class="${ss.k ? '' : 'on'}"><button data-k="${tSort === 'num' ? 'name' : 'num'}" style="text-align:left">Player${tSort === 'num' ? ' · by #' : tSort === 'name' ? ' · A–Z' : ''}</button></th>${cols.map(c => `<th class="${c.k === tSort ? 'on' : ''}"><button data-k="${c.k}">${esc(c.l)}${c.k === tSort ? (ss.b === 'hi' ? ' ↓' : ' ↑') : ''}</button>${covNote(c.k, ts)}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<thead><tr><th class="${ss.k ? '' : 'on'}"><button data-k="${tSort === 'num' ? 'name' : 'num'}" style="text-align:left">Player${tSort === 'num' ? ' · by #' : tSort === 'name' ? ' · A–Z' : ''}</button></th>${cols.map(c => `<th class="${c.k === tSort ? 'on' : ''}"><button data-k="${c.k}">${km(c)}${esc(c.l)}${c.k === tSort ? (ss.b === 'hi' ? ' ↓' : ' ↑') : ''}</button>${covNote(c.k, ts)}</th>`).join('')}</tr></thead><tbody>`;
   h += rows.map(({r, p}) => `<tr><td><a href="#player-${r.num}">#${r.num} ${esc(r.name)}</a></td>${cols.map(c => { const rk = C.rank[c.k].m[r.num]; return `<td class="${rk === 1 ? 'top' : rk ? '' : 'dim'}">${esc(fmt(p[c.k], c.f))}</td>`; }).join('')}</tr>`).join('');
   h += `<tr class="team"><td>Team average</td>${cols.map(c => `<td>${esc(fmt(C.team[c.k], c.f, true))}</td>`).join('')}</tr></tbody>`;
   $('t-table').innerHTML = h;
@@ -602,7 +605,7 @@ $('t-table').addEventListener('click', e => { const b = e.target.closest('th but
 // ---------- player view ----------
 let pNum = D.roster[0]?.num, pStat = null;
 $('p-sel').innerHTML = D.roster.map(r => `<option value="${r.num}">#${r.num} ${esc(r.name)}</option>`).join('');
-$('p-stat').innerHTML = GROUPS.map(g => `<optgroup label="${esc(g)}">${S.filter(s => s.g === g).map(s => `<option value="${s.k}">${esc(s.l)}</option>`).join('')}</optgroup>`).join('');
+$('p-stat').innerHTML = GROUPS.map(g => `<optgroup label="${esc(g)}">${S.filter(s => s.g === g).map(s => `<option value="${s.k}">${s.star ? '★ ' : ''}${esc(s.l)}</option>`).join('')}</optgroup>`).join('');
 $('p-sel').addEventListener('change', e => { location.hash = 'player-' + e.target.value; });
 $('p-stat').addEventListener('change', e => { pStat = e.target.value; renderPlayer(); });
 
@@ -671,7 +674,7 @@ function renderPlayer() {
     const [lo, hi] = scale[st.k], P = x => ((x - lo) / ((hi - lo) || 1) * 100).toFixed(1);
     const z = P(0);
     const bar = has ? `<div class="bar"><div class="f" style="left:${Math.min(z, P(v))}%;width:${Math.abs(P(v) - z)}%"></div>${tm != null ? `<div class="tm" style="left:calc(${P(tm)}% - 1px)"></div>` : ''}${st.goal != null ? `<div class="gl" style="left:${P(st.goal)}%"></div>` : ''}</div>` : '';
-    return `<tr class="srow${st.k === pStat ? ' cur' : ''}" data-k="${st.k}" tabindex="0"><td class="c-l">${esc(st.l)}${covNote(st.k, ts)}</td><td class="c-v"><b>${has ? esc(fmt(v, st.f)) : '—'}</b></td><td class="c-t">${esc(fmt(tm, st.f, st.t !== 'r'))}</td><td class="c-r">${r ? `${r} of ${rk.of}` : has ? '<span class="dim">too few</span>' : '—'}</td><td class="c-d">${vs}</td><td class="barc">${bar}</td></tr>`;
+    return `<tr class="srow${st.k === pStat ? ' cur' : ''}" data-k="${st.k}" tabindex="0"><td class="c-l">${km(st)}${esc(st.l)}${covNote(st.k, ts)}</td><td class="c-v"><b>${has ? esc(fmt(v, st.f)) : '—'}</b></td><td class="c-t">${esc(fmt(tm, st.f, st.t !== 'r'))}</td><td class="c-r">${r ? `${r} of ${rk.of}` : has ? '<span class="dim">too few</span>' : '—'}</td><td class="c-d">${vs}</td><td class="barc">${bar}</td></tr>`;
   }).join('')}</tbody></table></div></div>`).join('');
 }
 const pickRow = e => { const r = e.target.closest('.srow'); if (!r) return; pStat = r.dataset.k; renderPlayer(); $('p-chart').closest('.trend').scrollIntoView({behavior: 'smooth', block: 'center'}); };
@@ -724,7 +727,7 @@ const season_key = r => { const m = r.month; return (m >= 8 ? m - 12 : m) * 100 
 { const ks = GROUPS.map(g => [g, S.filter(st => st.g === g && st.star)]).filter(x => x[1].length);
   $('g-key').hidden = !ks.length;
   $('g-key').innerHTML = `<h3>The most important stats</h3><p>These are the numbers the coaches care about most. They're marked "Key stat" below.</p><ul>${ks.map(([g, l]) => `<li><b>${esc(g)}</b>${l.map(st => esc(st.l) + (st.goal != null ? ` <span class="dim">(${esc(goalPhrase(st))})</span>` : '')).join('<br>')}</li>`).join('')}</ul>`; }
-$('g-list').innerHTML = GROUPS.map(g => `<h3 class="gg">${esc(g)}</h3>` + (GNOTE[g] ? `<p class="note gg">${esc(GNOTE[g])}</p>` : '') + S.filter(st => st.g === g).map(st => `<div class="${st.star ? 'star' : ''}"><dt>${st.star ? '<span class="kb">Key stat</span>' : ''}${esc(st.l)}</dt><dd>${st.desc ? esc(st.desc) : 'Description coming soon.'}${st.goal != null ? `<span class="gt">Goal: ${esc(goalPhrase(st))}</span>` : ''}</dd></div>`).join('')).join('');
+$('g-list').innerHTML = GROUPS.map(g => `<h3 class="gg">${esc(g)}</h3>` + (GNOTE[g] ? `<p class="note gg">${esc(GNOTE[g])}</p>` : '') + S.filter(st => st.g === g).map(st => `<div class="${st.star ? 'star' : ''}"><dt>${st.star ? '<span class="kb">★ Key stat</span>' : ''}${esc(st.l)}</dt><dd>${st.desc ? esc(st.desc) : 'Description coming soon.'}${st.goal != null ? `<span class="gt">Goal: ${esc(goalPhrase(st))}</span>` : ''}</dd></div>`).join('')).join('');
 
 // ---------- routing ----------
 function view() {
