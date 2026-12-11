@@ -121,7 +121,7 @@ tr.team td{font-weight:600;background:var(--card)}
     </section>
     <section>
       <h2>Full stat sheet</h2>
-      <p class="note">Tap a stat to sort by it. Tap Player to sort by jersey number, and again for A–Z. Orange marks the team leader. Grey values didn't have enough attempts to be ranked.</p>
+      <p class="note">Sorted by jersey number. Tap a stat to sort by it, or tap Player to switch between jersey number and A–Z. Orange marks the team leader. Grey values didn't have enough attempts to be ranked.</p>
       <div class="tabs" role="tablist" id="t-tabs"></div>
       <div id="t-gnote"></div><div class="scroll"><table id="t-table"></table></div>
     </section>
@@ -466,7 +466,7 @@ document.querySelectorAll('.q').forEach(b => b.addEventListener('click', () => {
 }));
 
 // ---------- team view ----------
-let tGroup = 'Serving', tSort = null;
+let tGroup = 'Serving', tSort = 'num';
 const HEAD = [
   {k: 'ps_pct', l: 'Point scoring %'}, {k: 'pr', l: 'Pass rating'}, {k: 'eff', l: 'Hitting efficiency'}, {k: 'dig_pct', l: 'Dig %'},
 ];
@@ -505,7 +505,7 @@ function renderTeam() {
   // tabs + table
   $('t-tabs').innerHTML = GROUPS.map(g => `<button class="tab" role="tab" aria-selected="${g === tGroup}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
   const cols = S.filter(s => s.g === tGroup);
-  if (!tSort || (tSort !== 'num' && tSort !== 'name' && !cols.find(c => c.k === tSort))) tSort = cols.find(c => c.t !== 'c')?.k || cols[0].k;
+  if (!tSort || (tSort !== 'num' && tSort !== 'name' && !cols.find(c => c.k === tSort))) tSort = 'num';
   const ss = SK[tSort] || {};
   $('t-gnote').innerHTML = gnote(tGroup);
   const rows = D.roster.filter(r => C.P[r.num]).map(r => ({r, p: C.P[r.num]}));
@@ -516,7 +516,7 @@ function renderTeam() {
   h += `<tr class="team"><td>Team average</td>${cols.map(c => `<td>${esc(fmt(C.team[c.k], c.f, true))}</td>`).join('')}</tr></tbody>`;
   $('t-table').innerHTML = h;
 }
-$('t-tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tGroup = b.dataset.g; tSort = null; renderTeam(); } });
+$('t-tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tGroup = b.dataset.g; if (tSort !== 'name') tSort = 'num'; renderTeam(); } });
 $('t-table').addEventListener('click', e => { const b = e.target.closest('th button'); if (b) { tSort = b.dataset.k; renderTeam(); } });
 
 // ---------- player view ----------
