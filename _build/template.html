@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Virginia Elite 15s stats</title>
+<meta name="claude:search" content="A volleyball team stats website showing player and team statistics by tournament and for the whole season. Pick tournaments to filter, see each player's rank on the team, compare against team averages and goals, and follow trend lines across tournaments. Looks like a sports federation stat hub with a sky-blue header band, leaderboards and line charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#566a82,#9db0c6);--line:light-dark(#e2e9f1,#1d3149);--card:light-dark(#f3f7fb,#102238);--band:light-dark(#0076b6,#005a8c);--bandink:#ffffff;--acc:#e8650f;--team:light-dark(#2f8fc9,#3d9ad6);--good:light-dark(#137a3a,#4cc27a);--bad:light-dark(#b3261e,#ff7b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--ink);color:var(--bg)}
+header.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:.01em}
+.brand small{font-weight:500;opacity:.7;font-size:14px;margin-left:6px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--acc);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand" id="brand">Team <small id="season">Stats</small></div>
+  <nav aria-label="Main">
+    <a href="#team" data-v="team">Team</a>
+    <a href="#player" data-v="player">Players</a>
+    <a href="#glossary" data-v="glossary">Stat guide</a>
+    <a href="#how-to" data-v="how-to">How to use</a>
+  </nav>
+</div></header>
+
+<style>
+.sel{background:var(--card);border-bottom:1px solid var(--line)}
+.sel .wrap{padding-block:12px}
+.selhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.selhead strong{font-family:Outfit,system-ui,sans-serif;font-size:15px;margin-right:6px}
+.selhead span{color:var(--mut);font-size:14px;margin-left:auto}
+.q{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px}
+.q:hover{border-color:var(--team)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;line-height:1.25;text-align:left;min-height:44px}
+.chip b{display:block;font-weight:600}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="sel" aria-label="Tournament filter"><div class="wrap">
+  <div class="selhead">
+    <strong>Tournaments</strong>
+    <button class="q" data-q="all">Full season</button>
+    <button class="q" data-q="last">Latest</button>
+    <button class="q" data-q="last3">Last 3</button>
+    <button class="q" data-q="none">Clear</button>
+    <span id="selsum"></span>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<style>
+.band{background:var(--band);color:var(--bandink)}
+.band .wrap{padding-block:28px 32px}
+.band h1{font-size:clamp(28px,4.4vw,46px);max-width:24ch}
+.band p.sub{margin:10px 0 0;font-size:17px;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:22px}
+.fig{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px 16px 8px}
+.fig .l{font-size:14px;color:var(--mut)}
+.fig .v{font-family:Outfit,system-ui,sans-serif;font-size:36px;font-weight:600;line-height:1.1}
+.fig .g{font-size:13px}
+.fig svg{display:block;width:100%;height:96px;margin-top:4px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+main section{padding-block:28px}
+main h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+p.note{color:var(--mut);font-size:14px;margin:4px 0 16px}
+.leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.ld{border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;display:block}
+.ld:hover{border-color:var(--acc)}
+.ld .l{font-size:13px;color:var(--mut)}
+.ld .n{font-family:Outfit,system-ui,sans-serif;font-weight:600;font-size:19px}
+.ld .v{font-size:15px;color:var(--acc);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.tab{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;font-weight:600;color:var(--mut);vertical-align:bottom}
+th button{background:none;border:0;padding:4px 0;cursor:pointer;font-weight:600;color:inherit;text-align:right;white-space:normal;min-height:32px}
+th.on{color:var(--ink)}
+td a{font-weight:600;text-decoration:none}
+td a:hover{text-decoration:underline}
+td.top{color:var(--acc);font-weight:700}
+td.dim,span.dim{color:var(--mut)}
+small.cov{display:block;font-size:12px;font-weight:400;color:var(--mut);white-space:normal}
+tr.team td{font-weight:600;background:var(--card)}
+</style>
+<main id="v-team" hidden>
+  <div class="band"><div class="wrap">
+    <h1 id="t-h"></h1>
+    <p class="sub" id="t-sub"></p>
+    <div class="figs" id="t-figs"></div>
+  </div></div>
+  <div class="wrap">
+    <section>
+      <h2>Team leaders</h2>
+      <p class="note">Percentage and rating leaders need enough attempts to qualify (at least 15% of the team-high volume).</p>
+      <div class="leaders" id="t-lead"></div>
+    </section>
+    <section>
+      <h2>Full stat sheet</h2>
+      <p class="note">Tap a stat to sort by it. Tap Player to sort by jersey number, and again for A–Z. Orange marks the team leader. Grey values didn't have enough attempts to be ranked.</p>
+      <div class="tabs" role="tablist" id="t-tabs"></div>
+      <div id="t-gnote"></div><div class="scroll"><table id="t-table"></table></div>
+    </section>
+  </div>
+</main>
+
+<style>
+.pband .wrap{display:grid;gap:18px}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick label{font-weight:600}
+select{font-size:16px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.pname{font-size:clamp(32px,5vw,52px)}
+.pname span{opacity:.6;margin-right:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px}
+.tag b{color:var(--acc)}
+.trend{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px}
+.trhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.trhead h2{font-size:22px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px}
+.legend i.t{border-top:3px dashed var(--team)}
+.legend i.g{border-top:2px dotted var(--mut)}
+#p-chart{display:block;width:100%;height:280px;margin-top:6px}
+#p-trsum{margin:6px 0 0;font-size:15px}
+.chartbox{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.grp{margin-top:8px}
+.grp table{table-layout:fixed;min-width:560px}.grp th:nth-child(1){width:24%}.grp th:nth-child(2),.grp th:nth-child(3){width:12%}.grp th:nth-child(4){width:15%}.grp th:nth-child(5){width:13%}.grp td{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.grp table{min-width:0}.grp th:nth-child(1){width:34%}.grp th:nth-child(4){width:22%}.grp th:nth-child(5){width:20%}}
+.grp h3{font-size:20px;margin:22px 0 6px}
+.srow{cursor:pointer}
+.srow:hover td{background:var(--card)}
+.srow.cur td{background:var(--card)}
+.srow.cur td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+td.barc{width:34%;min-width:140px}
+.bar{position:relative;height:12px;background:var(--line);border-radius:6px}
+.bar .f{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px}
+.bar .tm{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--team);border-radius:2px}
+.bar .gl{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dotted var(--ink)}
+.vs{font-size:13px}
+@media(max-width:700px){td.barc{display:none}}
+</style>
+<main id="v-player" hidden>
+  <div class="band pband"><div class="wrap">
+    <div class="pick"><label for="p-sel">Player</label><select id="p-sel"></select></div>
+    <div>
+      <h1 class="pname" id="p-name"></h1>
+      <div class="tags" id="p-tags"></div>
+    </div>
+    <div class="trend">
+      <div class="trhead">
+        <h2 id="p-trh">Trend</h2>
+        <select id="p-stat" aria-label="Stat to chart"></select>
+      </div>
+      <div class="legend"><span><i></i><span id="p-lgname">Player</span></span><span><i class="t"></i>Team average</span><span id="p-lggoal"><i class="g"></i>Goal</span></div>
+      <div class="chartbox"><svg id="p-chart" role="img" aria-label="Trend chart"></svg><div class="tip" id="p-tip"></div></div>
+      <p id="p-trsum"></p>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <section>
+      <h2>Every stat vs the team</h2>
+      <p class="note">Bar: orange is this player, the blue tick is the team average, the dotted line is the goal. Tap any row to chart it above.</p>
+      <div id="p-groups"></div>
+    </section>
+  </div>
+</main>
+
+<style>
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px;margin-top:12px}
+.gloss div{border-bottom:1px solid var(--line);padding:10px 0}
+.gloss dt{font-weight:600}
+.gloss dd{margin:2px 0 0;color:var(--mut)}
+.gloss .gg{grid-column:1/-1}
+.keybox{background:var(--card);border-radius:14px;padding:16px 18px;margin:8px 0 10px;box-shadow:inset 4px 0 0 var(--acc)}
+.keybox h3{font-size:20px;margin:0 0 4px}
+.keybox p{margin:0 0 10px;color:var(--mut)}
+.keybox ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 20px}
+.keybox li b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.gloss h3.gg{grid-column:1/-1;font-size:22px;margin:18px 0 0}
+.gloss .gt{display:block;color:var(--ink);font-weight:600;font-size:14px;margin-top:2px}
+.gloss .star{background:var(--card);border-radius:10px;padding:10px 12px;border-bottom:0;box-shadow:inset 4px 0 0 var(--acc)}
+.kb{display:inline-block;background:var(--acc);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer .wrap{padding-block:20px}
+</style>
+<main id="v-glossary" hidden>
+  <div class="wrap"><section>
+    <h2>Stat guide</h2>
+    <p class="note">What each stat means and what we're aiming for.</p>
+    <div class="keybox" id="g-key"></div>
+    <dl class="gloss" id="g-list"></dl>
+  </section></div>
+</main>
+
+
+<style>
+.how{max-width:760px}
+.how h3{font-size:22px;margin:26px 0 6px}
+.how p,.how li{font-size:17px}
+.how ul{padding-left:22px}
+.how li{margin:6px 0}
+.how .lg{display:inline-block;width:22px;vertical-align:middle;margin-right:4px}
+</style>
+<main id="v-how-to" hidden>
+  <div class="wrap"><section class="how">
+    <h2>How to use this site</h2>
+    <p>This is our team's stat hub. After every tournament the coaches add the stats, and everything here updates: tournament numbers, season totals, team rankings and trends.</p>
+    <h3>1. Pick the tournaments</h3>
+    <p>The tournament bar at the top controls the whole site. Every number on every page uses only the tournaments that are highlighted.</p>
+    <ul>
+      <li><b>Full season</b> shows everything so far.</li>
+      <li><b>Latest</b> shows just the most recent tournament.</li>
+      <li><b>Last 3</b> shows the three most recent.</li>
+      <li>Tap any tournament to add it or take it out. You can mix and match, for example to compare early-season tournaments with recent ones.</li>
+    </ul>
+    <h3>2. Team page</h3>
+    <ul>
+      <li>The blue section shows the team's key numbers, whether we're meeting our goals, and a small chart of how each one has gone tournament by tournament. The dotted line is the goal.</li>
+      <li><b>Team leaders</b> shows who leads the team in the main categories.</li>
+      <li><b>Full stat sheet</b> shows every player's stats, one category at a time. Tap a stat name to sort by it, or tap Player to sort by jersey number or name.</li>
+    </ul>
+    <h3>3. Player pages</h3>
+    <p>Choose a player from the menu, or tap a name anywhere on the site.</p>
+    <ul>
+      <li><b>Trend chart:</b> the <span class="lg" style="border-top:3px solid var(--acc)"></span>orange line is the player, the <span class="lg" style="border-top:3px dashed var(--team)"></span>blue dashed line is the team average, and the dotted line is the goal. Use the menu or tap any stat row below to change which stat is charted. Under the chart, a line compares her earlier tournaments to her most recent ones and says whether she's improving or slipping.</li>
+      <li><b>Every stat vs the team:</b> each row shows her number, the team average, her rank on the team, and how far above or below the team average she is (green ▲ is better, red ▼ is worse). The bar shows the same thing as a picture.</li>
+    </ul>
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>Team rank needs enough attempts.</b> To be ranked in a percentage or rating, a player needs at least 15% of the attempts of whoever has the most. This stops one perfect pass from making someone #1 in passing. Otherwise you'll see "too few".</li>
+      <li><b>Team average</b> for totals (like kills) is the average player. For percentages and ratings it's the whole team's number.</li>
+      <li><b>Percentages are recalculated</b> from the raw counts for whatever tournaments you pick, so they're exact, not an average of averages.</li>
+      <li><b>Stats depend on role.</b> A setter won't rank high in kills and a libero won't have blocks. Compare players in the stats that fit what they do on the court.</li>
+      <li>Not sure what a stat means? The <a href="#glossary">Stat guide</a> explains each one and the goal we're aiming for.</li>
+    </ul>
+  </section></div>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const T = D.tournaments;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+// Stat catalogue. f: format, b: better (hi/lo), v: volume used to qualify for rank, k: kind (c count, r rate, g per set)
+const S = [
+ {g:'Serving',k:'sa',l:'Serve attempts',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Serving',k:'ace',l:'Aces',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Serving',k:'se',l:'Serve errors',f:'int',b:'lo',v:'sa',t:'c'},
+ {g:'Serving',k:'srv_r',l:'Serve rating',f:'d2',b:'hi',v:'sa',t:'r'},
+ {g:'Serving',k:'ps_pct',l:'Point scoring %',f:'pct',b:'hi',v:'sa',t:'r'},
+ {g:'Serving',k:'s_pct',l:'Serve %',f:'pct',b:'hi',v:'sa',t:'r'},
+ {g:'Serving',k:'se_pct',l:'Serve error %',f:'pct',b:'lo',v:'sa',t:'r'},
+ {g:'Serving',k:'ace_pct',l:'Ace %',f:'pct',b:'hi',v:'sa',t:'r'},
+ {g:'Passing',k:'pa',l:'Pass attempts',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Passing',k:'p3',l:'3 passes',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Passing',k:'pe',l:'Pass errors',f:'int',b:'lo',v:'pa',t:'c'},
+ {g:'Passing',k:'pr',l:'Pass rating',f:'d2',b:'hi',v:'pa',t:'r'},
+ {g:'Passing',k:'p3_pct',l:'3-pass %',f:'pct',b:'hi',v:'pa',t:'r'},
+ {g:'Passing',k:'pe_pct',l:'Pass error %',f:'pct',b:'lo',v:'pa',t:'r'},
+ {g:'Passing',k:'fbso',l:'First ball side out %',f:'pct',b:'hi',v:'pa',t:'r'},
+ {g:'Freeball',k:'fba',l:'Freeball pass attempts',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Freeball',k:'fb3',l:'3 freeball passes',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Freeball',k:'fbe',l:'Freeball pass errors',f:'int',b:'lo',v:'fba',t:'c'},
+ {g:'Freeball',k:'fbr',l:'Freeball pass rating',f:'d2',b:'hi',v:'fba',t:'r'},
+ {g:'Freeball',k:'fb3_pct',l:'3 freeball pass %',f:'pct',b:'hi',v:'fba',t:'r'},
+ {g:'Freeball',k:'fbe_pct',l:'Freeball pass error %',f:'pct',b:'lo',v:'fba',t:'r'},
+ {g:'Attacking',k:'ta',l:'Attack attempts',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Attacking',k:'k',l:'Kills',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Attacking',k:'ae',l:'Attack errors',f:'int',b:'lo',v:'ta',t:'c'},
+   {g:'Attacking',k:'eff',l:'Hitting efficiency',f:'eff',b:'hi',v:'ta',t:'r'},
+ {g:'Attacking',k:'k_pct',l:'Kill %',f:'pct',b:'hi',v:'ta',t:'r'},
+ {g:'Attacking',k:'ae_pct',l:'Attack error %',f:'pct',b:'lo',v:'ta',t:'r'},
+ {g:'Third ball returns',k:'aip',l:'Third ball return in play',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Third ball returns',k:'aerr2',l:'Third ball return errors',f:'int',b:'lo',v:'tbv',t:'c'},
+ {g:'Defense',k:'dig',l:'Digs',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Defense',k:'dige',l:'Dig errors',f:'int',b:'lo',v:'dv',t:'c'},
+ {g:'Defense',k:'dig_pct',l:'Dig %',f:'pct',b:'hi',v:'dv',t:'r'},
+ {g:'Defense',k:'dige_pct',l:'Dig error %',f:'pct',b:'lo',v:'dv',t:'r'},
+ {g:'Defense',k:'k2d',l:'Kill to dig %',f:'pct',b:'hi',v:'dig',t:'r'},
+ {g:'Blocking',k:'blk',l:'Blocks',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Blocking',k:'bip',l:'Blocks still in play',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Blocking',k:'be',l:'Block errors',f:'int',b:'lo',v:'bv',t:'c'},
+ {g:'Blocking',k:'blk_pct',l:'Block %',f:'pct',b:'hi',v:'bv',t:'r'},
+ {g:'Blocking',k:'be_pct',l:'Block error %',f:'pct',b:'lo',v:'bv',t:'r'},
+ {g:'Setting',k:'ast',l:'Assists',f:'int',b:'hi',v:'sets',t:'c'},
+ {g:'Setting',k:'ste',l:'Setting errors',f:'int',b:'lo',v:'ast',t:'c'},
+ {g:'Per set',k:'earn_g',l:'Earned per set',f:'d1',b:'hi',v:'sets',t:'g'},
+ {g:'Per set',k:'err_g',l:'Errors per set',f:'d1',b:'lo',v:'sets',t:'g'},
+ {g:'Per set',k:'flt_g',l:'Faults per set',f:'d1',b:'lo',v:'sets',t:'g'},
+ {g:'Per set',k:'tot_g',l:'Total per set',f:'d1',b:'hi',v:'sets',t:'g'},
+];
+for (const st of S) { const i = (D.statInfo || {})[st.k] || {}; st.desc = i.desc || ''; if (typeof i.goal === 'number') st.goal = i.goal; st.star = !!i.key; }
+const SK = Object.fromEntries(S.map(s => [s.k, s]));
+const GROUPS = [...new Set(S.map(s => s.g))];
+const GNOTE = {'Third ball returns': 'Free balls sent back over the net to the opponent. These are not attacks and are not part of attack attempts or hitting stats.'};
+const gnote = g => GNOTE[g] ? `<p class="note gn">${esc(GNOTE[g])}</p>` : '';
+const goalPhrase = s => s.b === 'lo' && s.goal === 0 ? '0' : `${fmt(s.goal, s.f)} or ${s.b === 'hi' ? 'higher' : 'lower'}`;
+const CNT = ['sa','ace','se','pa','p3','pe','fba','fb3','fbe','ta','ae','k','aip','aerr2','dig','dige','blk','be','bip','ast','ste'];
+
+const fmt = (v, f, avg) => {
+  if (v == null || !isFinite(v)) return '—';
+  if (f === 'int') return avg ? v.toFixed(1) : String(Math.round(v));
+  if (f === 'pct') return (v * 100).toFixed(1) + '%';
+  if (f === 'd2') return v.toFixed(2);
+  if (f === 'd1') return v.toFixed(1);
+  if (f === 'eff') { const s = Math.abs(v).toFixed(3).replace(/^0/, ''); return (v < 0 ? '−' : '') + s; }
+  return String(v);
+};
+const diffFmt = (d, f) => {
+  const sign = d > 0 ? '+' : d < 0 ? '−' : '±';
+  const a = Math.abs(d);
+  if (f === 'pct') return sign + (a * 100).toFixed(1) + ' pts';
+  if (f === 'eff') return sign + a.toFixed(3).replace(/^0/, '');
+  if (f === 'd2') return sign + a.toFixed(2);
+  return sign + a.toFixed(1);
+};
+
+// Estimate sets played per player per tournament (digs ÷ digs/set) so per-set stats combine correctly.
+for (const t of T) {
+  const ps = Object.values(t.players), est = [];
+  for (const p of ps) { if (p.gp > 0) p.sets = p.gp; else if (p.dig > 0 && p.dig_g > 0) p.sets = p.dig / p.dig_g; if (p.sets) est.push(p.sets); }
+  est.sort((a, b) => a - b);
+  const med = est.length ? est[est.length >> 1] : 1;
+  for (const p of ps) if (p.sets == null) p.sets = med;
+}
+
+function agg(E) {
+  if (!E.length) return null;
+  const o = {n: E.length};
+  const has = k => E.filter(p => typeof p[k] === 'number');
+  for (const k of CNT) { const h = has(k); o[k] = h.length ? h.reduce((a, p) => a + p[k], 0) : null; }
+  o.sets = E.reduce((a, p) => a + (p.sets || 0), 0);
+  const w = (k, wk) => { let n = 0, d = 0; for (const p of E) if (typeof p[k] === 'number' && p[wk] > 0) { n += p[k] * p[wk]; d += p[wk]; } return d ? n / d : null; };
+  // ratio using only tournaments where the numerator was tracked
+  const r = (nk, dk) => { let n = 0, d = 0; for (const p of E) if (typeof p[nk] === 'number') { n += p[nk]; d += (p[dk] || 0); } return d ? n / d : null; };
+  const sum = (p, ks) => ks.reduce((a, k) => a + (p[k] || 0), 0);
+  for (const p of E) { p._dv = sum(p, ['dig', 'dige']); p._bv = sum(p, ['blk', 'be', 'bip']); p._sin = (p.sa || 0) - (p.se || 0); }
+  o.ps_pct = w('ps_pct', 'sa'); o.srv_r = w('srv_r', 'sa');
+  o.s_pct = r('_sin', 'sa'); o.se_pct = r('se', 'sa'); o.ace_pct = r('ace', 'sa');
+  o.pr = w('pr', 'pa'); o.p3_pct = r('p3', 'pa'); o.pe_pct = r('pe', 'pa'); o.fbso = w('fbso', 'pa');
+  o.fbr = w('fbr', 'fba'); o.fb3_pct = r('fb3', 'fba'); o.fbe_pct = r('fbe', 'fba');
+  o.eff = o.ta ? (o.k - o.ae) / o.ta : null; o.k_pct = r('k', 'ta'); o.ae_pct = r('ae', 'ta');
+  o.tbv = (o.aip || 0) + (o.aerr2 || 0); o.dv = (o.dig || 0) + (o.dige || 0); o.dig_pct = r('dig', '_dv'); o.dige_pct = r('dige', '_dv');
+  o.k2d = w('k2d', 'dig');
+  o.bv = (o.blk || 0) + (o.be || 0) + (o.bip || 0); o.blk_pct = r('blk', '_bv'); o.be_pct = r('be', '_bv');
+  for (const k of ['earn_g','err_g','flt_g','tot_g']) o[k] = w(k, 'sets');
+  return o;
+}
+
+// selection state
+let sel = new Set(T.map(t => t.id));
+const selT = () => T.filter(t => sel.has(t.id));
+
+function compute(ts) {
+  const P = {};
+  for (const r of D.roster) {
+    const E = ts.map(t => t.players[r.num]).filter(Boolean);
+    P[r.num] = agg(E);
+  }
+  const all = ts.flatMap(t => Object.values(t.players));
+  const teamRate = agg(all);
+  const played = D.roster.map(r => P[r.num]).filter(Boolean);
+  const team = {};
+  for (const s of S) {
+    if (s.t === 'r') team[s.k] = teamRate ? teamRate[s.k] : null;
+    else { const vals = played.map(p => p[s.k]).filter(v => v != null); team[s.k] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; }
+  }
+  const rank = {};
+  for (const s of S) {
+    const c = D.roster.map(r => ({n: r.num, p: P[r.num]})).filter(x => x.p && x.p[s.k] != null);
+    const mx = Math.max(0, ...c.map(x => x.p[s.v] || 0));
+    const q = c.filter(x => (x.p[s.v] || 0) > 0 && (x.p[s.v] || 0) >= 0.15 * mx);
+    q.sort((a, b) => s.b === 'hi' ? b.p[s.k] - a.p[s.k] : a.p[s.k] - b.p[s.k]);
+    const m = {}; let prev, pr = 0;
+    q.forEach((x, i) => { const v = x.p[s.k]; if (v !== prev) pr = i + 1; prev = v; m[x.n] = pr; });
+    rank[s.k] = {m, of: q.length};
+  }
+  return {P, team, teamRate, rank};
+}
+
+const cov = (k, ts) => ts.filter(t => Object.values(t.players).some(p => typeof p[k] === 'number' || (k in AGGK && AGGK[k].some(x => typeof p[x] === 'number')))).length;
+const AGGK = {s_pct:['sa'],se_pct:['se'],ace_pct:['ace'],p3_pct:['p3'],pe_pct:['pe'],fb3_pct:['fb3'],fbe_pct:['fbe'],eff:['k'],k_pct:['k'],ae_pct:['ae'],dig_pct:['dig'],dige_pct:['dige'],blk_pct:['blk'],be_pct:['be']};
+const covNote = (k, ts) => { const c = cov(k, ts); return c < ts.length ? `<small class="cov">tracked in ${c} of ${ts.length}</small>` : ''; };
+const nameOf = n => (D.roster.find(r => r.num == n) || {}).name || '#' + n;
+const fullT = t => t.dates + ' ' + t.name;
+
+// ---------- chart ----------
+function chart(svg, xs, series, opt = {}) {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 260;
+  const pad = {l: opt.mini ? 8 : 52, r: opt.mini ? 8 : 14, t: opt.mini ? 10 : 14, b: opt.mini ? 10 : 34};
+  const vals = series.flatMap(s => s.vals).filter(v => v != null);
+  if (opt.goal != null) vals.push(opt.goal);
+  if (!vals.length) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">No data for this stat in the selected tournaments</text>`; return null; }
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo === hi) { lo -= Math.abs(lo) * .1 || 1; hi += Math.abs(hi) * .1 || 1; }
+  const sp = (hi - lo) * .12; lo -= sp; hi += sp;
+  if (opt.f === 'pct' || opt.f === 'int') lo = Math.max(lo, 0);
+  const n = xs.length;
+  const X = i => n === 1 ? (pad.l + W - pad.r) / 2 : pad.l + i * (W - pad.l - pad.r) / (n - 1);
+  const Y = v => pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b);
+  let g = '';
+  if (!opt.mini) {
+    for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".65">${esc(fmt(v, opt.f === 'int' ? 'd1' : opt.f))}</text>`; }
+    const step = Math.ceil(n / Math.max(1, Math.floor((W - pad.l - pad.r) / 56)));
+    xs.forEach((x, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">${esc(x.short)}</text>`; });
+  }
+  if (opt.goal != null) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(opt.goal)}" y2="${Y(opt.goal)}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+  for (const s of series) {
+    let d = '', pen = false;
+    s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (s.dots) s.vals.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${opt.mini ? 3 : 4.5}" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`; });
+  }
+  if (!opt.mini) g += `<line id="xh" y1="${pad.t}" y2="${H - pad.b}" stroke="currentColor" stroke-opacity=".3" visibility="hidden"/>`;
+  svg.innerHTML = g;
+  return {X, n, pad, W};
+}
+
+// ---------- tournament selector ----------
+function renderChips() {
+  $('chips').innerHTML = T.map(t => `<button class="chip" data-id="${t.id}" aria-pressed="${sel.has(t.id)}"><b>${esc(t.name)}</b>${esc(t.dates)}</button>`).join('');
+  const k = sel.size;
+  $('selsum').textContent = k === T.length ? `Full season · all ${k} tournaments` : k === 0 ? 'No tournaments selected' : `${k} of ${T.length} tournaments selected`;
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const id = b.dataset.id;
+  sel.has(id) ? sel.delete(id) : sel.add(id);
+  render();
+});
+document.querySelectorAll('.q').forEach(b => b.addEventListener('click', () => {
+  const q = b.dataset.q;
+  sel = new Set(q === 'all' ? T.map(t => t.id) : q === 'last' ? [T[T.length - 1].id] : q === 'last3' ? T.slice(-3).map(t => t.id) : []);
+  render();
+}));
+
+// ---------- team view ----------
+let tGroup = 'Serving', tSort = null;
+const HEAD = [
+  {k: 'ps_pct', l: 'Point scoring %'}, {k: 'pr', l: 'Pass rating'}, {k: 'eff', l: 'Hitting efficiency'}, {k: 'dig_pct', l: 'Dig %'},
+];
+function goalTxt(s, v) {
+  if (s.goal == null || v == null) return '';
+  const ok = s.b === 'hi' ? v >= s.goal : v <= s.goal;
+  return `<span class="${ok ? 'good' : 'bad'}">${ok ? '✓ Meets' : '✕ Misses'} goal: ${esc(goalPhrase(s))}</span>`;
+}
+function renderTeam() {
+  const ts = selT();
+  const C = compute(ts);
+  const tr = C.teamRate;
+  if (!ts.length) {
+    $('t-h').textContent = 'Pick at least one tournament';
+    $('t-sub').textContent = 'Use the tournament buttons above to choose what to look at.';
+    $('t-figs').innerHTML = ''; $('t-lead').innerHTML = ''; $('t-table').innerHTML = ''; $('t-tabs').innerHTML = '';
+    return;
+  }
+  const scope = ts.length === T.length ? 'this season' : ts.length === 1 ? 'at ' + ts[0].name : `across ${ts.length} selected tournaments`;
+  $('t-h').textContent = `Hitting ${fmt(tr.eff, 'eff')} and passing ${fmt(tr.pr, 'd2')} ${scope}`;
+  $('t-sub').textContent = `${tr.k} kills, ${tr.ace} aces and ${tr.dig} digs from ${ts.length === 1 ? fullT(ts[0]) : ts[0].dates + ' to ' + ts[ts.length - 1].dates}. Each chart follows the team tournament by tournament.`;
+  $('t-figs').innerHTML = HEAD.map(h => { const s = SK[h.k]; return `<div class="fig"><div class="l">${esc(h.l)}</div><div class="v">${esc(fmt(tr[h.k], s.f))}</div><div class="g">${goalTxt(s, tr[h.k])}</div><svg data-k="${h.k}" aria-label="${esc(h.l)} by tournament"></svg></div>`; }).join('');
+  const per = ts.map(t => agg(Object.values(t.players)));
+  document.querySelectorAll('#t-figs svg').forEach(svg => {
+    const s = SK[svg.dataset.k];
+    chart(svg, ts.map(t => ({short: t.dates})), [{vals: per.map(p => p[s.k]), c: 'var(--acc)', dots: true}], {mini: true, goal: s.goal, f: s.f});
+  });
+  // leaders
+  const LD = ['k', 'ace', 'dig', 'ast', 'blk', 'pr', 'eff', 'ps_pct', 'dig_pct', 'fbr'];
+  $('t-lead').innerHTML = LD.map(k => {
+    const s = SK[k], m = C.rank[k].m;
+    const n = Object.keys(m).find(x => m[x] === 1);
+    if (!n) return '';
+    return `<a class="ld" href="#player-${n}"><div class="l">${esc(s.l)}</div><div class="n">${esc(nameOf(n))}</div><div class="v">${esc(fmt(C.P[n][k], s.f))}</div></a>`;
+  }).join('');
+  // tabs + table
+  $('t-tabs').innerHTML = GROUPS.map(g => `<button class="tab" role="tab" aria-selected="${g === tGroup}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const cols = S.filter(s => s.g === tGroup);
+  if (!tSort || (tSort !== 'num' && tSort !== 'name' && !cols.find(c => c.k === tSort))) tSort = cols.find(c => c.t !== 'c')?.k || cols[0].k;
+  const ss = SK[tSort] || {};
+  $('t-gnote').innerHTML = gnote(tGroup);
+  const rows = D.roster.filter(r => C.P[r.num]).map(r => ({r, p: C.P[r.num]}));
+  if (tSort === 'num' || tSort === 'name') rows.sort((a, b) => tSort === 'num' ? a.r.num - b.r.num : a.r.name.localeCompare(b.r.name));
+  else rows.sort((a, b) => { const A = a.p[tSort], B = b.p[tSort]; const ra = C.rank[tSort].m[a.r.num], rb = C.rank[tSort].m[b.r.num]; if (!!ra !== !!rb) return ra ? -1 : 1; if (A == null) return 1; if (B == null) return -1; return ss.b === 'hi' ? B - A : A - B; });
+  let h = `<thead><tr><th class="${ss.k ? '' : 'on'}"><button data-k="${tSort === 'num' ? 'name' : 'num'}" style="text-align:left">Player${tSort === 'num' ? ' · by #' : tSort === 'name' ? ' · A–Z' : ''}</button></th>${cols.map(c => `<th class="${c.k === tSort ? 'on' : ''}"><button data-k="${c.k}">${esc(c.l)}${c.k === tSort ? (ss.b === 'hi' ? ' ↓' : ' ↑') : ''}</button>${covNote(c.k, ts)}</th>`).join('')}</tr></thead><tbody>`;
+  h += rows.map(({r, p}) => `<tr><td><a href="#player-${r.num}">#${r.num} ${esc(r.name)}</a></td>${cols.map(c => { const rk = C.rank[c.k].m[r.num]; return `<td class="${rk === 1 ? 'top' : rk ? '' : 'dim'}">${esc(fmt(p[c.k], c.f))}</td>`; }).join('')}</tr>`).join('');
+  h += `<tr class="team"><td>Team average</td>${cols.map(c => `<td>${esc(fmt(C.team[c.k], c.f, true))}</td>`).join('')}</tr></tbody>`;
+  $('t-table').innerHTML = h;
+}
+$('t-tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tGroup = b.dataset.g; tSort = null; renderTeam(); } });
+$('t-table').addEventListener('click', e => { const b = e.target.closest('th button'); if (b) { tSort = b.dataset.k; renderTeam(); } });
+
+// ---------- player view ----------
+let pNum = D.roster[0]?.num, pStat = null;
+$('p-sel').innerHTML = D.roster.map(r => `<option value="${r.num}">#${r.num} ${esc(r.name)}</option>`).join('');
+$('p-stat').innerHTML = GROUPS.map(g => `<optgroup label="${esc(g)}">${S.filter(s => s.g === g).map(s => `<option value="${s.k}">${esc(s.l)}</option>`).join('')}</optgroup>`).join('');
+$('p-sel').addEventListener('change', e => { location.hash = 'player-' + e.target.value; });
+$('p-stat').addEventListener('change', e => { pStat = e.target.value; renderPlayer(); });
+
+function defaultStat(p) {
+  if (!p) return 'pr';
+  const opts = [['ta', 'eff'], ['pa', 'pr'], ['ast', 'ast'], ['dig', 'dig_pct'], ['sa', 'ps_pct']];
+  let best = opts[0], bv = -1;
+  for (const o of opts) { const v = (p[o[0]] || 0) / ({ta: 1.2, pa: 1, ast: 1.5, dig: 1.3, sa: 2}[o[0]]); if (v > bv) { bv = v; best = o; } }
+  return best[1];
+}
+function renderPlayer() {
+  const ts = selT();
+  const C = compute(ts);
+  const p = C.P[pNum];
+  $('p-sel').value = pNum;
+  $('p-name').innerHTML = `<span>#${pNum}</span>${esc(nameOf(pNum))}`;
+  $('p-lgname').textContent = nameOf(pNum);
+  if (!pStat) pStat = defaultStat(p);
+  $('p-stat').value = pStat;
+  // tags
+  const played = ts.filter(t => t.players[pNum]).length;
+  let tags = `<span class="tag">Played <b>${played}</b> of ${ts.length} selected tournaments</span>`;
+  if (p) {
+    const tops = S.filter(s => s.t !== 'c' || ['k', 'ace', 'dig', 'ast', 'blk'].includes(s.k)).filter(s => C.rank[s.k].m[pNum] === 1);
+    if (tops.length) tags += `<span class="tag">Team #1 in <b>${tops.slice(0, 5).map(s => esc(s.l)).join(', ')}</b></span>`;
+  }
+  $('p-tags').innerHTML = tags;
+  // trend
+  const s = SK[pStat];
+  $('p-trh').textContent = s.l + ' by tournament';
+  $('p-lggoal').style.display = s.goal == null ? 'none' : '';
+  const pv = ts.map(t => { const e = t.players[pNum]; if (!e) return null; const a = agg([e]); return a[s.v] > 0 || s.v === 'sets' ? a[s.k] : null; });
+  const tv = ts.map(t => { const c = compute([t]); return c.team[s.k]; });
+  const svg = $('p-chart');
+  const geo = chart(svg, ts.map(t => ({short: t.dates, name: fullT(t)})), [{vals: tv, c: 'var(--team)', dash: true, w: 2}, {vals: pv, c: 'var(--acc)', dots: true, w: 2.5}], {goal: s.goal, f: s.f});
+  svg._hover = geo ? {geo, ts, pv, tv, s} : null;
+  // summary: first half vs second half of played tournaments
+  const idx = ts.map((t, i) => t.players[pNum] ? i : -1).filter(i => i >= 0 && pv[i] != null);
+  let sum = '';
+  if (idx.length >= 2) {
+    const h = Math.floor(idx.length / 2);
+    const A = agg(idx.slice(0, h).map(i => ts[i].players[pNum]))[s.k];
+    const B = agg(idx.slice(idx.length - h).map(i => ts[i].players[pNum]))[s.k];
+    if (A != null && B != null) {
+      const d = B - A, better = s.b === 'hi' ? d > 0 : d < 0;
+      const flat = Math.abs(d) < 1e-9;
+      sum = `Earlier ${h === 1 ? 'tournament' : h + ' tournaments'}: <b>${esc(fmt(A, s.f, s.t === 'c'))}</b> → latest ${h === 1 ? 'tournament' : h + ' tournaments'}: <b>${esc(fmt(B, s.f, s.t === 'c'))}</b> ` + (flat ? '(no change)' : `<span class="${better ? 'good' : 'bad'}">${better ? '▲ improving' : '▼ slipping'} (${esc(diffFmt(d, s.f))})</span>`);
+    }
+  } else sum = idx.length === 1 ? 'Select more tournaments to see a trend.' : 'No attempts in this stat for the selected tournaments.';
+  $('p-trsum').innerHTML = sum;
+  // groups
+  const scale = {};
+  for (const st of S) {
+    const v = D.roster.map(r => C.P[r.num]?.[st.k]).filter(x => x != null);
+    if (C.team[st.k] != null) v.push(C.team[st.k]);
+    if (st.goal != null) v.push(st.goal);
+    scale[st.k] = [Math.min(0, ...v), Math.max(0, ...v)];
+  }
+  $('p-groups').innerHTML = GROUPS.map(g => `<div class="grp"><h3>${esc(g)}</h3>${gnote(g)}<div class="scroll"><table><thead><tr><th>Stat</th><th>${esc(nameOf(pNum))}</th><th>Team avg</th><th>Team rank</th><th>vs team</th><th class="barc"></th></tr></thead><tbody>${S.filter(st => st.g === g).map(st => {
+    const v = p ? p[st.k] : null, tm = C.team[st.k], rk = C.rank[st.k];
+    const r = rk.m[pNum];
+    const vol = p ? (p[st.v] || 0) : 0;
+    const has = v != null && (vol > 0 || st.v === 'sets');
+    let vs = '';
+    if (has && tm != null) { const d = v - tm; const good = st.b === 'hi' ? d > 0 : d < 0; vs = Math.abs(d) < 1e-9 ? 'even' : `<span class="vs ${good ? 'good' : 'bad'}">${good ? '▲' : '▼'} ${esc(diffFmt(d, st.f))}</span>`; }
+    const [lo, hi] = scale[st.k], P = x => ((x - lo) / ((hi - lo) || 1) * 100).toFixed(1);
+    const z = P(0);
+    const bar = has ? `<div class="bar"><div class="f" style="left:${Math.min(z, P(v))}%;width:${Math.abs(P(v) - z)}%"></div>${tm != null ? `<div class="tm" style="left:calc(${P(tm)}% - 1px)"></div>` : ''}${st.goal != null ? `<div class="gl" style="left:${P(st.goal)}%"></div>` : ''}</div>` : '';
+    return `<tr class="srow${st.k === pStat ? ' cur' : ''}" data-k="${st.k}" tabindex="0"><td>${esc(st.l)}${covNote(st.k, ts)}</td><td><b>${has ? esc(fmt(v, st.f)) : '—'}</b></td><td>${esc(fmt(tm, st.f, st.t !== 'r'))}</td><td>${r ? `${r} of ${rk.of}` : has ? '<span class="dim">too few</span>' : '—'}</td><td>${vs}</td><td class="barc">${bar}</td></tr>`;
+  }).join('')}</tbody></table></div></div>`).join('');
+}
+const pickRow = e => { const r = e.target.closest('.srow'); if (!r) return; pStat = r.dataset.k; renderPlayer(); $('p-chart').closest('.trend').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+$('p-groups').addEventListener('click', pickRow);
+$('p-groups').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickRow(e); } });
+
+// chart hover
+{
+  const svg = $('p-chart'), tip = $('p-tip');
+  const move = e => {
+    const H = svg._hover; if (!H) return;
+    const {geo, ts, pv, tv, s} = H;
+    const rect = svg.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    let i = 0, bd = 1e9; for (let j = 0; j < geo.n; j++) { const d = Math.abs(geo.X(j) - x); if (d < bd) { bd = d; i = j; } }
+    const xh = svg.querySelector('#xh'); if (xh) { xh.setAttribute('x1', geo.X(i)); xh.setAttribute('x2', geo.X(i)); xh.setAttribute('visibility', 'visible'); }
+    tip.innerHTML = `<b>${esc(fullT(ts[i]))}</b><br>${esc(nameOf(pNum))}: ${esc(pv[i] == null ? '—' : fmt(pv[i], s.f))}<br>Team avg: ${esc(fmt(tv[i], s.f, s.t !== 'r'))}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(geo.X(i), 90), rect.width - 90) + 'px';
+    tip.style.top = '40px';
+  };
+  const out = () => { tip.style.display = 'none'; const xh = svg.querySelector('#xh'); if (xh) xh.setAttribute('visibility', 'hidden'); };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerleave', out);
+}
+
+// ---------- glossary ----------
+{ const ks = GROUPS.map(g => [g, S.filter(st => st.g === g && st.star)]).filter(x => x[1].length);
+  $('g-key').hidden = !ks.length;
+  $('g-key').innerHTML = `<h3>The most important stats</h3><p>These are the numbers the coaches care about most. They're marked "Key stat" below.</p><ul>${ks.map(([g, l]) => `<li><b>${esc(g)}</b>${l.map(st => esc(st.l) + (st.goal != null ? ` <span class="dim">(${esc(goalPhrase(st))})</span>` : '')).join('<br>')}</li>`).join('')}</ul>`; }
+$('g-list').innerHTML = GROUPS.map(g => `<h3 class="gg">${esc(g)}</h3>` + (GNOTE[g] ? `<p class="note gg">${esc(GNOTE[g])}</p>` : '') + S.filter(st => st.g === g).map(st => `<div class="${st.star ? 'star' : ''}"><dt>${st.star ? '<span class="kb">Key stat</span>' : ''}${esc(st.l)}</dt><dd>${st.desc ? esc(st.desc) : 'Description coming soon.'}${st.goal != null ? `<span class="gt">Goal: ${esc(goalPhrase(st))}</span>` : ''}</dd></div>`).join('')).join('');
+
+// ---------- routing ----------
+function view() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('player')) { const n = parseInt(h.split('-')[1]); if (n && D.roster.find(r => r.num === n)) { if (n !== pNum) pStat = null; pNum = n; } return 'player'; }
+  return h === 'glossary' || h === 'how-to' ? h : 'team';
+}
+function render() {
+  if (!T.length) { document.querySelector('.sel').hidden = true; const v = view(); for (const id of ['team', 'player', 'glossary', 'how-to']) $('v-' + id).hidden = id !== (v === 'player' ? 'team' : v); $('t-h').textContent = 'Season starts soon'; $('t-sub').textContent = 'Stats will appear here after the first tournament.'; for (const id of ['t-figs','t-lead','t-tabs','t-table']) $(id).innerHTML = ''; return; }
+  renderChips();
+  const v = view();
+  for (const id of ['team', 'player', 'glossary', 'how-to']) $('v-' + id).hidden = id !== v;
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v === 'team') renderTeam(); else if (v === 'player') renderPlayer();
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+$('brand').firstChild.textContent = (D.team || 'Team') + ' '; $('season').textContent = D.season || 'Season stats';
+$('foot').textContent = !T.length ? 'No tournaments yet this season.' : `Updated through ${fullT(T[T.length - 1])} · ${T.length} tournaments · ${D.roster.length} players. Per-set stats are weighted by sets played. Stats marked "tracked in" weren't in every tournament's export.`;
+let rt, lastW = 0; const ro = new ResizeObserver(() => { const w = document.body.clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(render, 120); });
+ro.observe(document.body);
+render();
+}
+</script>
+</body>
+</html>
