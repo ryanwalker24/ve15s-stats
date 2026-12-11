@@ -74,7 +74,7 @@ nav a[aria-current=page]{background:var(--acc);color:#fff}
 <style>
 .band{background:var(--band);color:var(--bandink)}
 .band .wrap{padding-block:28px 32px}
-.band h1{font-size:clamp(28px,4.4vw,46px);max-width:28ch}
+.band h1{font-size:clamp(28px,4.4vw,46px)}
 .band p.sub{margin:10px 0 0;font-size:17px;max-width:62ch}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:22px}
 .fig{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px 16px 8px}
@@ -520,11 +520,11 @@ function renderTeam() {
   const C = compute(ts);
   const tr = C.teamRate;
   if (!ts.length) {
-    $('t-h').textContent = D.title || 'Team Stats Book';
+    $('t-h').textContent = D.title || 'Team Stats';
     $('t-figs').innerHTML = '<p class="sub">Pick at least one tournament above to see stats.</p>'; $('t-lead').innerHTML = ''; $('t-table').innerHTML = ''; $('t-tabs').innerHTML = '';
     return;
   }
-  $('t-h').textContent = D.title || 'Team Stats Book';
+  $('t-h').textContent = D.title || 'Team Stats';
   $('t-figs').innerHTML = HEAD.map(h => { const s = SK[h.k]; return `<div class="fig"><div class="l">${esc(h.l)}</div><div class="v">${esc(fmt(tr[h.k], s.f))}</div><div class="g">${goalTxt(s, tr[h.k])}</div><svg data-k="${h.k}" aria-label="${esc(h.l)} by tournament"></svg></div>`; }).join('');
   const per = ts.map(t => agg(Object.values(t.players)));
   document.querySelectorAll('#t-figs svg').forEach(svg => {
@@ -690,7 +690,7 @@ function view() {
   return ['glossary', 'how-to', 'results'].includes(h) ? h : 'team';
 }
 function render() {
-  if (!T.length) { document.querySelector('.sel').hidden = true; const v = view(); for (const id of ['team', 'player', 'glossary', 'how-to', 'results']) $('v-' + id).hidden = id !== (v === 'player' ? 'team' : v); $('t-h').textContent = D.title || 'Team Stats Book'; for (const id of ['t-figs','t-lead','t-tabs','t-table']) $(id).innerHTML = ''; return; }
+  if (!T.length) { document.querySelector('.sel').hidden = true; const v = view(); for (const id of ['team', 'player', 'glossary', 'how-to', 'results']) $('v-' + id).hidden = id !== (v === 'player' ? 'team' : v); $('t-h').textContent = D.title || 'Team Stats'; for (const id of ['t-figs','t-lead','t-tabs','t-table']) $(id).innerHTML = ''; return; }
   renderChips();
   const v = view();
   for (const id of ['team', 'player', 'glossary', 'how-to', 'results']) $('v-' + id).hidden = id !== v;
