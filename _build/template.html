@@ -512,6 +512,7 @@ function chart(svg, xs, series, opt = {}) {
   const sp = (hi - lo) * .12; lo -= sp; hi += sp;
   if (opt.f === 'pct' || opt.f === 'int') lo = Math.max(lo, 0);
   const n = xs.length;
+  if (opt.mini && n < 2) { svg.innerHTML = `<text x="0" y="${H / 2 + 4}" font-size="13" fill="currentColor" opacity=".6">Trend line starts after 2 tournaments</text>`; return null; }
   const X = i => n === 1 ? (pad.l + W - pad.r) / 2 : pad.l + i * (W - pad.l - pad.r) / (n - 1);
   const Y = v => pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b);
   let g = '';
@@ -526,6 +527,7 @@ function chart(svg, xs, series, opt = {}) {
     let d = '', pen = false;
     s.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
     g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2}" ${s.dash ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (!s.dots) s.vals.forEach((v, i) => { if (v != null && s.vals[i - 1] == null && s.vals[i + 1] == null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="none" stroke="${s.c}" stroke-width="2"/>`; });
     if (s.dots) s.vals.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${opt.mini ? 3 : 4.5}" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`; });
   }
   if (!opt.mini) g += `<line id="xh" y1="${pad.t}" y2="${H - pad.b}" stroke="currentColor" stroke-opacity=".3" visibility="hidden"/>`;
@@ -537,7 +539,7 @@ function chart(svg, xs, series, opt = {}) {
 function renderChips() {
   $('chips').innerHTML = T.map(t => `<button class="chip" data-id="${t.id}" aria-pressed="${sel.has(t.id)}"><b>${esc(t.name)}</b>${esc(t.dates)}</button>`).join('');
   const k = sel.size;
-  $('selsum').textContent = k === T.length ? `Full season · all ${k} tournaments` : k === 0 ? 'No tournaments selected' : `${k} of ${T.length} tournaments selected`;
+  $('selsum').textContent = k === T.length ? (k === 1 ? 'Full season · 1 tournament' : `Full season · all ${k} tournaments`) : k === 0 ? 'No tournaments selected' : `${k} of ${T.length} tournaments selected`;
 }
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -705,7 +707,8 @@ $('p-groups').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key 
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th'));
 function renderResults() {
   const R = (D.results || []).slice();
-  if (!R.length) { $('r-top').innerHTML = '<p class="sub">Results will appear here after the first tournament.</p>'; $('r-list').innerHTML = ''; return; }
+  $('r-list').closest('section').hidden = !R.length;
+  if (!R.length) { $('r-top').innerHTML = '<p class="sub">No results yet. Match results will appear here after our first tournament.</p>'; $('r-list').innerHTML = ''; return; }
   let mw = 0, ml = 0, sw = 0, sl = 0;
   const c = {w: 0, t3: 0, t5: 0, t10: 0, th: 0};
   for (const r of R) {
@@ -746,7 +749,7 @@ function render() {
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 $('brand').firstChild.textContent = (D.team || 'Team') + ' '; $('season').textContent = D.season || 'Season stats';
-$('foot').textContent = !T.length ? 'No tournaments yet this season.' : `Updated through ${fullT(T[T.length - 1])} · ${T.length} tournaments · ${D.roster.length} players. Per-set stats are weighted by sets played. Stats marked "tracked in" weren't in every tournament's export.`;
+$('foot').textContent = !T.length ? 'No tournaments yet this season.' : `Updated through ${fullT(T[T.length - 1])} · ${T.length} tournament${T.length === 1 ? '' : 's'} · ${D.roster.length} players. Per-set stats are weighted by sets played. Stats marked "tracked in" weren't in every tournament's export.`;
 let rt, lastW = 0; const ro = new ResizeObserver(() => { const w = document.body.clientWidth; if (w === lastW) return; lastW = w; clearTimeout(rt); rt = setTimeout(render, 120); });
 ro.observe(document.body);
 render();
